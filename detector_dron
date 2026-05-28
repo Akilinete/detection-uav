@@ -1,0 +1,24 @@
+import cv2
+from ultralytics import YOLO
+
+# Se descarga automáticamente (~130MB, solo la primera vez)
+model = YOLO("yolov8x.pt")
+
+cap = cv2.VideoCapture("videoprueba.MP4")
+
+while cap.isOpened():
+    ret, frame = cap.read()
+    if not ret:
+        break
+
+    results = model(frame, conf=0.3, verbose=False)[0]
+    annotated = results.plot()
+
+    resized = cv2.resize(annotated, (1280, 720))
+    cv2.imshow("Deteccion UAV - YOLOv8x", resized)
+
+    if cv2.waitKey(1) & 0xFF == ord('q'):
+        break
+
+cap.release()
+cv2.destroyAllWindows()
